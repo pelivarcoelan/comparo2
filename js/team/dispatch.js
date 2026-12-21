@@ -11,16 +11,16 @@ $(document).ready(function(){
   }
   
   if ( mode == 1 ) {
-    $("#dispatch_lines").removeAttr("checked");
-    $("#dispatch_timing").attr("checked", "checked");
+    $("#dispatch_lines").prop("checked", false);
+    $("#dispatch_timing").prop("checked", true);
   }
   else {
-    $("#dispatch_timing").removeAttr("checked");
-    $("#dispatch_lines").attr("checked", "checked");
+    $("#dispatch_timing").prop("checked", false);
+    $("#dispatch_lines").prop("checked", true);
   }
   
   /* Change mode */
-  $("#dispatch_lines, #dispatch_timing").click(function() {
+  $("#dispatch_lines, #dispatch_timing").on("click", function() {
     if ( $("#dispatch_lines").is(":checked") && mode == 1 ) {
       mode = 0;
       $("#jobs .job").each(function() {
@@ -69,7 +69,7 @@ $(document).ready(function(){
     total++;
     
     /* Delete */
-    job.find(".delete").click(function() {
+    job.find(".delete").on("click", function() {
       var id = $(this).parent().data("dispatchid");
       values.splice(id,1);
       $("#jobs .job").each(function() {
@@ -97,8 +97,8 @@ $(document).ready(function(){
         job.children(".display").html(from+":00 à "+to+":00");
     }
     
-    job.children("input:eq(1)").val(from);
-    job.children("input:eq(2)").val(to);
+    job.children("input").eq(1).val(from);
+    job.children("input").eq(2).val(to);
     values[job.data("dispatchid")] = [from, to];
   }
 
@@ -144,7 +144,7 @@ $(document).ready(function(){
 
 
   /* Auto-repartition button */
-  $("#equivalent").click(function() {
+  $("#equivalent").on("click", function() {
     var i = 0;
     if ( mode == 0 ) {
       var part = 100 / values.length;
@@ -172,21 +172,22 @@ $(document).ready(function(){
   
   
   /* Add user button */
-  $("#user").change(function() {
+  $("#user").on("change", function() {
     var select = $("#user option:selected");
     if ( select.val() != "" ) {
       add_dispatch(select.val(), select.text(), 0, 0);
       nojobmsg();
       check_dispatch();
     }
-    $("#user option:first").attr("selected", "selected");
+    $("#user").prop("selectedIndex", 0);
     return false;
   });
   
   
   /* Destroys the slider and creates a new one with new configuration */
   function createSlider(max, from, to, jElement) {
-    jElement.slider("destroy");
+    // jQuery UI récent refuse "destroy" sur un élément jamais initialisé
+    if ( jElement.slider("instance") ) jElement.slider("destroy");
     jElement.attr("style", ""); // Sinon il y a des problèmes au changement de mode
     jElement.html("");
     jElement.slider({
@@ -210,6 +211,6 @@ $(document).ready(function(){
   check_dispatch();
   
   /* Enable submit button and mode */
-  $("#sendbutton").removeAttr("disabled");
+  $("#sendbutton").prop("disabled", false);
   $("#mode").val(mode);
 });

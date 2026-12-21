@@ -1,7 +1,7 @@
 <?php
 
-// Trouver dernière date de visite
-// Renvoie false si première visite
+// Trouver derniÃ¨re date de visite
+// Renvoie false si premiÃ¨re visite
 function last_visit($groupId) {
   $date = get_lastvisits();
   if ( isset($date[$groupId]) ) {
@@ -11,7 +11,7 @@ function last_visit($groupId) {
 }
 
 function get_lastvisits() {
-  $groups = explode("\n", isset($_COOKIE['comparoGroups']) ? $_COOKIE['comparoGroups'] : "" );
+  $groups = explode("\n", isset($_COOKIE['comparoGroups']) && is_string($_COOKIE['comparoGroups']) ? $_COOKIE['comparoGroups'] : "" );
   
   $retour = array();
   foreach($groups as $group) {
@@ -34,5 +34,5 @@ function addvisit($groupId, $date = false) {
     $cookie[] = $groupId.",".$date;
   }
   
-  setcookie("comparoGroups", implode("\n", $cookie), (time() + 60*60*24*30*2));
+  setcookie("comparoGroups", implode("\n", $cookie), array('expires' => time() + 60*60*24*30*2, 'samesite' => 'Lax'));
 }

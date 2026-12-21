@@ -4,8 +4,10 @@ include_once '../includes.php';
 include_once '../inc/auth.inc.php';
 include_once 'common.php';
 
-$smarty->assign("css", array("styles/teams.css", "js/theme/ui.all.css"));
-$smarty->assign("js", array("js/jquery-1.3.1.min.js", "js/ui/ui.core.min.js", "js/ui/ui.slider.min.js", "js/ui/ui.sortable.min.js", "js/team/dispatch.js"));
+$smarty->assign("css", array("styles/teams.css", "js/vendor/jquery-ui/jquery-ui.min.css"));
+$smarty->assign("js", array("js/vendor/jquery.min.js",
+                            "js/vendor/jquery-ui/jquery-ui.min.js",
+                            "js/team/dispatch.js"));
 
 
 $sub = get_sub();
@@ -27,7 +29,7 @@ if ( isset($_POST['set_dispatch']) ) {
   
   $i = 0;
   while ( $uid = get_post_val("job_uid", false, false, $i) ) {
-    $db->insert("dispatch", array("userid" => $uid,
+    $db->insert("dispatch", array("userid" => intval($uid),
                                   "`index`" => $i,
                                   "subid" => $sub['subid'],
                                   "`from`" => set_in_range(get_post_val("job_from", 0, false, $i), 0, 100, 0),
@@ -50,9 +52,9 @@ if ( $sql->num_rows ) $mode = 1;
 $js_data = array();
 $sql = $db->query("SELECT * FROM dispatch d JOIN users u ON u.uid = d.userid WHERE step = '{$index}' AND subid = '{$sub['subid']}' ORDER BY `index` ASC");
 $jobs = array();
-while ( $user = $sql->fetch_assoc() ) {
-  $jobs[] = $user;
-  $js_data[] = "[{$user['uid']},\"".addslashes($user['username'])."\",{$user['from']},{$user['to']}]";
+while ( $row = $sql->fetch_assoc() ) {
+  $jobs[] = $row;
+  $js_data[] = "[{$row['uid']},\"".addslashes($row['username'])."\",{$row['from']},{$row['to']}]";
 }
 
 // Users
@@ -63,13 +65,13 @@ $users[] = array(intval($sub['userid']), $sub['username']);
 $sql = $db->query("SELECT u.uid, u.username FROM users_teams ut "
                 ."JOIN users u ON ut.userid = u.uid "
                 ."WHERE ut.teamid = '{$sub['teamid']}' AND status = '1' ORDER BY username ASC");
-while ( $user = $sql->fetch_assoc() ) {
-  $users[] = array(intval($user['uid']), $user['username']);
+while ( $row = $sql->fetch_assoc() ) {
+  $users[] = array(intval($row['uid']), $row['username']);
 }
 
 $smarty->assign("jobs", convert($jobs));
 $smarty->assign("users", convert($users));
 $smarty->assign("step", $index);
 $smarty->assign("alerts", $alerts);
-$smarty->assign("js_head", "var dispatch = [".implode(",",$js_data)."];\nvar mode = {$mode};\nvar timing = {$sub['timing']};");
+$smarty->assign("js_head", "var dispatch = [".implode(",",$js_data)."];\nvar mode = {$mode};\nvar timing = ".intval($sub['timing']).";");
 $smarty->display("teams/dispatch_edit.tpl");

@@ -8,11 +8,7 @@
       @import "{$path}styles/global.css";
       @import "{$path}styles/normal2.css";
       @import "{$path}styles/jtip.css";
-      @import "{$path}styles/thickbox.css";
     </style>
-{foreach from=$js_ie item=ijs}
-    <!--[if IE]><script type="text/javascript" src="{$path}{$ijs}"></script><![endif]-->
-{/foreach}
 {foreach from=$js item=ijs}
     <script type="text/javascript" src="{$path}{$ijs}"></script>
 {/foreach}
@@ -25,8 +21,8 @@
   </head>
   <body>
     <div id="wrap">
-{if $user->isLogged()}
+{if $current_user->isLogged()}
   <div id="userBar">
-    <div>Connecté en tant que {$user->username()|convert} | <a href="login.php?disconnect=1">Se déconnecter</a></div>
+    <div>Connecté en tant que {$current_user->username()|convert} | <a href="{$path}login.php?disconnect=1">Se déconnecter</a></div>
   </div>
 {/if}

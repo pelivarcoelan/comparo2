@@ -3,7 +3,7 @@
 include_once 'includes.php';
 
 $id = isset($_GET['id']) ? filter($_GET['id']) : -1;
-$filename = isset($_GET['filename']) ? $_GET['filename'] : "unknown.srt";
+$filename = str_replace(array('"', "\r", "\n"), '', req_string($_GET, 'filename', "unknown.srt"));
 
 $sql = $db->query("SELECT sha1, size FROM files WHERE id = '{$id}'");
 

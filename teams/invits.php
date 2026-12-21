@@ -5,7 +5,7 @@ include_once '../inc/auth.inc.php';
 include_once 'common.php';
 
 if ( isset($_POST['accept']) || isset($_POST['refuse']) ) {
-  $invits = isset($_POST['invit']) ? array_map("intval", $_POST['invit']) : array();
+  $invits = isset($_POST['invit']) && is_array($_POST['invit']) ? array_map("intval", $_POST['invit']) : array();
   if ( count($invits) ) {
     if ( isset($_POST['accept']) ) {
       $db->query("UPDATE users_teams SET status = '1' WHERE teamid IN (".implode(", ", $invits).") AND userid = '{$user['uid']}'");

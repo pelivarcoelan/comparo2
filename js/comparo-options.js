@@ -9,7 +9,7 @@ $(document).ready(function(){
     $('#options').css("display", "none");
   }
   
-  $('#switch-options').click(function() {
+  $('#switch-options').on("click", function() {
     if ( opened == 1 ) {
       $('#options').hide("blind");
       $('#switch-options').addClass('off');

@@ -22,7 +22,7 @@ $sql = $db->query("SELECT * FROM dispatch d "
 
 $jobs = array_fill(0, 5, array());
 
-while ( $job = mysql_fetch_array($sql) ) {
+while ( $job = $sql->fetch_assoc() ) {
   $jobs[$job['step']][] = $job;
 }
 

@@ -1,9 +1,7 @@
 <?php
 
-$smarty->template_dir = "../templates";
-$smarty->compile_dir = "../templates_c";
 $smarty->assign("css", array("styles/teams.css"));
-$smarty->assign("js", array("js/jquery.min.js"));
+$smarty->assign("js", array("js/vendor/jquery.min.js"));
 $smarty->assign("path", "../");
 $user = auth::check_connected();
 $smarty->assign("user", $user);
@@ -20,7 +18,8 @@ function get_team_infos($tid, $infos) {
 function get_sub() {
   global $smarty, $db, $user;
   
-  include_once '../inc/form.inc.php';
+  include_once __DIR__.'/../inc/form.inc.php';
+  $sub = false;
   $subid = get_get_val("sid", 0, "int");
   if ( $subid == 0 ) $subid = get_post_val("sid", 0, "int");
   if ( count($user['teams']) ) {
@@ -29,7 +28,7 @@ function get_sub() {
                      ."JOIN users u ON u.uid = t.userid "
                      ."WHERE s.subid = '{$subid}' AND t.teamid IN (".implode(", ", $user['teams']).")");
 
-    $sub = mysql_fetch_array($sql);
+    $sub = $sql->fetch_assoc();
   }
   if ( ! $sub ) show_error("Sous-titre inaccessible");
   

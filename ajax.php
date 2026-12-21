@@ -3,11 +3,13 @@
 include_once 'includes.php';
 include_once 'inc/key.php';
 error_reporting(0);
-if ( isset($_POST['action']) && $_POST['action'] == "set" ) {
+$action = req_string($_POST, 'action');
+if ( $action == "set" ) {
   $privateKey = isset($_POST['privateKey']) ? filter($_POST['privateKey']) : -1;
   $comparo = isset($_POST['comparo']) ? filter($_POST['comparo']) : -1;
   $index = isset($_POST['index']) ? intval($_POST['index']) : -1;
-  $value = isset($_POST['value']) ? $db->escape(trim($_POST['value'])) : "";
+  // `text` est un TINYTEXT : 255 octets au plus (le mode strict refuse les dépassements)
+  $value = $db->escape(mb_strcut(trim(req_string($_POST, 'value')), 0, 255, 'UTF-8'));
     
   // Vérification clé
   $idComparo = check_key($comparo, $privateKey);
@@ -30,11 +32,11 @@ if ( isset($_POST['action']) && $_POST['action'] == "set" ) {
   }
 }
 
-elseif ( isset($_POST['action']) && $_POST['action'] == "discuss" ) {
+elseif ( $action == "discuss" ) {
   $comparo = isset($_POST['comparo']) ? filter($_POST['comparo']) : -1;
   $index = isset($_POST['index']) ? intval($_POST['index']) : -1;
-  $value = isset($_POST['value']) ? trim($_POST['value']) : "";
-  $pseudo = isset($_POST['pseudo']) ? trim($_POST['pseudo']) : "";
+  $value = db_truncate(trim(req_string($_POST, 'value')), 256);
+  $pseudo = db_truncate(trim(req_string($_POST, 'pseudo')), 32);
     
   $sql = $db->query("SELECT id FROM comparos WHERE id = '{$comparo}' AND discuss = '1'");
   if ( $sql->num_rows ) {
@@ -47,7 +49,7 @@ elseif ( isset($_POST['action']) && $_POST['action'] == "discuss" ) {
   }
 }
 
-elseif ( isset($_POST['action']) && $_POST['action'] == "get" ) {
+elseif ( $action == "get" ) {
   $comparo = isset($_POST['comparo']) ? filter($_POST['comparo']) : -1;
   
   header("content-type: application/xml");
@@ -72,13 +74,14 @@ elseif ( isset($_POST['action']) && $_POST['action'] == "get" ) {
   exit;
 }
 
-elseif ( isset($_POST['action']) && ( $_POST['action'] == "disable_discuss" || $_POST['action'] == "enable_discuss" )) {
+elseif ( $action == "disable_discuss" || $action == "enable_discuss" ) {
   $privateKey = isset($_POST['privateKey']) ? filter($_POST['privateKey']) : -1;
   $comparo = isset($_POST['comparo']) ? filter($_POST['comparo']) : -1;
   $idComparo = check_key($comparo, $privateKey);
     
-  if ( $idComparo !== false || $idComparo !== null ) {
-    if ( $db->query("UPDATE comparos SET discuss = ".($_POST['action'] == "disable_discuss" ? "0" : "1" )." WHERE id = '{$comparo}' LIMIT 1") ) {
+  // La condition d'origine (!== false || !== null) était toujours vraie : n'importe qui pouvait modifier ce réglage
+  if ( $idComparo !== false && $idComparo !== null ) {
+    if ( $db->query("UPDATE comparos SET discuss = '".($action == "disable_discuss" ? "0" : "1" )."' WHERE id = '{$comparo}' LIMIT 1") ) {
       echo "ok"; exit;
     }    
   }
@@ -87,7 +90,7 @@ elseif ( isset($_POST['action']) && ( $_POST['action'] == "disable_discuss" || $
   }
 }
 
-elseif ( isset($_POST['action']) && $_POST['action'] == "delete" ) {
+elseif ( $action == "delete" ) {
   $privateKey = isset($_POST['privateKey']) ? filter($_POST['privateKey']) : -1;
   $comparo = isset($_POST['comparo']) ? filter($_POST['comparo']) : -1;
   $idComparo = check_key($comparo, $privateKey);
@@ -108,11 +111,11 @@ elseif ( isset($_POST['action']) && $_POST['action'] == "delete" ) {
   }
 }
 
-elseif ( isset($_POST['action']) && $_POST['action'] == "modif" ) {
+elseif ( $action == "modif" ) {
   $comparo = isset($_POST['comparo']) ? filter($_POST['comparo']) : -1;
   $privateKey = isset($_POST['privateKey']) ? filter($_POST['privateKey']) : -1;
   $idLine = isset($_POST['idline']) ? intval($_POST['idline']) : -1;
-  $value = isset($_POST['value']) ? $db->escape($_POST['value']) : "";
+  $value = $db->escape(req_string($_POST, 'value'));
   $index = isset($_POST['index']) ? intval($_POST['index']) : "Erreur : aucun index spécifié";
   
   // Vérification clé

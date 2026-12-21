@@ -1,9 +1,15 @@
 <?php
 
-// decode_srt : d�code un fichier SRT et renvoie les donn�es sous forme de tableaux
+// decode_srt : décode un fichier SRT et renvoie les données sous forme de tableaux
 function decode_srt($filename, $charset, $content = false) {
   if ( $filename !== false )
-    $content = file_get_contents($filename)."\r\n\r\n";
+    $content = file_get_contents($filename);
+
+  // BOM UTF-8 retiré, et fins de ligne Unix (LF) ou Mac (CR) acceptées : seules les CRLF étaient reconnues.
+  // La ligne vide finale est ajoutée dans tous les cas (modified-file.php perdait sinon le dernier sous-titre).
+  $content = (string) $content;
+  if ( strncmp($content, "\xEF\xBB\xBF", 3) == 0 ) $content = substr($content, 3);
+  $content = preg_replace("/\r\n|\r|\n/", "\r\n", $content)."\r\n\r\n";
   
   $exp = "([0-9]+)\r\n"; // L'ID
   $exp .= "([0-9]{2}):([0-9]{2}):([0-9]{2}),([0-9]{3}) --> ([0-9]{2}):([0-9]{2}):([0-9]{2}),([0-9]{3})\r\n"; // Timing
@@ -21,12 +27,10 @@ function decode_srt($filename, $charset, $content = false) {
     $st["timing_end"][] = $timing_end;
     
     // Charset issues
-    if ( $charset == 1 )    
-      $st["text"][] = iconv("ISO-8859-15", "UTF-8", $matches[10][$id]);    
-    elseif ( $charset == 2 )
+    if ( $charset == 2 )
       $st["text"][] = $matches[10][$id];
     else
-      $st["text"][] = iconv("windows-1252", "UTF-8", $matches[10][$id]);
+      $st["text"][] = srt_to_utf8($matches[10][$id], $charset == 1 ? "ISO-8859-15" : "windows-1252");
   }
   
   array_multisort($st['timing_start'], SORT_ASC,
@@ -38,6 +42,21 @@ function decode_srt($filename, $charset, $content = false) {
 }
 
 
+
+// Conversion en UTF-8. iconv échoue sur un octet sans équivalent (0x81, 0x8D, 0x8F, 0x90, 0x9D en Windows-1252),
+// ce qui vidait toute la ligne : on se rabat alors sur mbstring, qui remplace seulement l'octet fautif.
+function srt_to_utf8($text, $from) {
+  $converted = @iconv($from, "UTF-8", $text);
+  return $converted !== false ? $converted : mb_convert_encoding($text, "UTF-8", $from);
+}
+
+// Indique si le contenu d'un fichier est manifestement en UTF-8 :
+// true (BOM, ou UTF-8 valide contenant des caractères non ASCII), false (autre encodage), null (pur ASCII : indécidable)
+function srt_utf8_status($content) {
+  if ( strncmp($content, "\xEF\xBB\xBF", 3) == 0 ) return true;
+  if ( ! preg_match('/[\x80-\xFF]/', $content) ) return null;
+  return mb_check_encoding($content, 'UTF-8');
+}
 
 function decode_scenechange($filename) {
   $data = file_get_contents($filename);

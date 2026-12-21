@@ -1,6 +1,6 @@
 $(document).ready(function() {
-  $('.show').hover(function(){
-    var parent = $(this).parents("li:first");
+  $('.show').on("mouseenter", function(){
+    var parent = $(this).closest("li");
     var index = $("#liste-differences > li").index(parent);
     
     var lignes = new Array();
@@ -61,11 +61,32 @@ $(document).ready(function() {
       });
     }
     
-  },
-  function() {
+  }).on("mouseleave", function() {
     $("#JT").remove();
   });
 });
+
+// Infobulle de détail des timings (remplace le plugin jTip, abandonné ; même rendu : styles/jtip.css)
+function JT_show(content, linkId) {
+  var title = "Détail des timings";
+  var width = 350;
+  var link = $("#" + linkId);
+  var offset = link.offset();
+  var bubble = $("<div id='JT'></div>").css("width", width + "px");
+  var left;
+
+  $("#JT").remove();
+  if ( $(window).width() - offset.left > width + 75 ) {
+    bubble.append("<div id='JT_arrow_left'></div>", $("<div id='JT_close_left'></div>").text(title));
+    left = offset.left + link.outerWidth() + 11;
+  }
+  else {
+    bubble.append($("<div id='JT_arrow_right'></div>").css("left", (width + 1) + "px"), $("<div id='JT_close_right'></div>").text(title));
+    left = offset.left - (width + 15);
+  }
+  bubble.append($("<div id='JT_copy'></div>").html(content));
+  bubble.css({ left: left + "px", top: (offset.top - 3) + "px" }).appendTo("body").show();
+}
 
 
 function timing_to_array(timing) {

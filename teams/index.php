@@ -14,7 +14,7 @@ if ( count($user['teams']) ) {
                     ."ORDER BY created DESC");
                     
 
-  while ( $sub = mysql_fetch_array($sql) ) {
+  while ( $sub = $sql->fetch_assoc() ) {
     $sub['admin'] = $sub['userid'] == $user['uid'];
     $subtitles[] = $sub;
   }

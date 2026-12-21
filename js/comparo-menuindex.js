@@ -11,7 +11,7 @@ $(document).ready(function() {
       $("#"+menus[i]).css("display", "none");
       $("#menu-"+menus[i]).removeClass("selected");
     }
-    eval("$(\"#menu-\"+menus["+i+"]).click(function(){toggleMenu("+(i+1)+"); return false;})");
+    $("#menu-"+menus[i]).on("click", { menu: i+1 }, function(event){ toggleMenu(event.data.menu); return false; });
   }
 
   function toggleMenu(menu) {  

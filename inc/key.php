@@ -1,24 +1,25 @@
 <?php
 
-// Système de contrôle de l'accès
-// Chaque utilisateur a une clé publique et une clé privée
-// La clé publique permet au système de commentaire de savoir
+// SystÃ¨me de contrÃ´le de l'accÃ¨s
+// Chaque utilisateur a une clÃ© publique et une clÃ© privÃ©e
+// La clÃ© publique permet au systÃ¨me de commentaire de savoir
 // si l'utilisateur peut commenter le comparo.
 
 
-// pour récupérer la clé lors de la création du comparo
+// pour rÃ©cupÃ©rer la clÃ© lors de la crÃ©ation du comparo
 function get_key() {
-  global $db, $_COOKIE;
+  global $db;
   
-  if ( isset($_COOKIE['comparoPublicKey']) && isset($_COOKIE['comparoPrivateKey']) ) {
+  if ( isset($_COOKIE['comparoPublicKey']) && isset($_COOKIE['comparoPrivateKey'])
+       && is_string($_COOKIE['comparoPublicKey']) && is_string($_COOKIE['comparoPrivateKey']) ) {
     // Si la cle existe
     $sql = $db->query("SELECT public, private FROM userkeys "
-                      ."WHERE public = '".$db->escape($_COOKIE['comparoPublicKey'])."' AND private = '".$_COOKIE['comparoPrivateKey']."'");
+                      ."WHERE public = '".$db->escape($_COOKIE['comparoPublicKey'])."' AND private = '".$db->escape($_COOKIE['comparoPrivateKey'])."'");
     
     $key = $sql->fetch_assoc();
     if ( $key ) {
-      setcookie("comparoPublicKey", $key['public'], (time() + 60*60*24*30*2));
-      setcookie("comparoPrivateKey", $key['private'], (time() + 60*60*24*30*2));
+      setcookie("comparoPublicKey", $key['public'], array('expires' => time() + 60*60*24*30*2, 'samesite' => 'Lax'));
+      setcookie("comparoPrivateKey", $key['private'], array('expires' => time() + 60*60*24*30*2, 'samesite' => 'Lax'));
       return $key['public'];
     }
   }
@@ -31,8 +32,8 @@ function get_key() {
   $private = rand_str(16, true);
   
   $db->insert("userkeys", array('public' => $public, 'private' => $private));
-  setcookie("comparoPublicKey", $public, (time() + 60*60*24*30*2));
-  setcookie("comparoPrivateKey", $private, (time() + 60*60*24*30*2));
+  setcookie("comparoPublicKey", $public, array('expires' => time() + 60*60*24*30*2, 'samesite' => 'Lax'));
+  setcookie("comparoPrivateKey", $private, array('expires' => time() + 60*60*24*30*2, 'samesite' => 'Lax'));
     
   return $public;
 }

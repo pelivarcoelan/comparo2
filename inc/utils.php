@@ -1,8 +1,8 @@
 <?php
 
-// On cherche ‡ partir d'un temps en secondes, ‡ obtenir le tag type 00:00:02,200
+// On cherche √† partir d'un temps en secondes, √† obtenir le tag type 00:00:02,200
 function get_timetag($time) {
-  // Le chiffre aprËs la virgule
+  // Le chiffre apr√®s la virgule
   $mil = round(($time - floor($time)) * 1000);
   // Le chiffre des heures
   $hou = floor($time / 3600);
@@ -32,7 +32,7 @@ function byteConvert( $bytes ) {
     
     $convention=1024; //[1000->10^x|1024->2^x]
     $s=array('B', 'kB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB');
-    $e=floor(log($bytes,$convention));
+    $e=(int) floor(log($bytes,$convention));
     return round($bytes/pow($convention,$e),2).' '.$s[$e];
 }
 
@@ -41,34 +41,51 @@ function rand_str($length=8,$maj=false,$addchrs='') {
   $number = strlen($letters)-1;
   $rand = '';
   for ($i = 0; $i<$length; $i++)
-    $rand .=  $letters[mt_rand(0,$number)];
+    $rand .=  $letters[random_int(0,$number)];
 
   return $rand;
 }
 
 function filter($in) {
-	$search = array ('@[ÈËÍÎ À]@i','@[‡‚‰¬ƒ]@i','@[ÓÔŒœ]@i','@[˚˘¸€‹]@i','@[Ùˆ‘÷]@i','@[Á]@i','@[ ]@i','@[^a-zA-Z0-9_]@');
-	$replace = array ('e','a','i','u','o','c','_','');
-	return preg_replace($search, $replace, $in);
+  // Les classes ci-dessous sont des octets ISO-8859-1 (le fichier l'√©tait √† l'origine) :
+  // on garde exactement le m√™me comportement qu'avant la conversion du fichier en UTF-8.
+  if ( ! is_scalar($in) ) return '';
+  $search = array('@[\xE9\xE8\xEA\xEB\xCA\xCB]@i', '@[\xE0\xE2\xE4\xC2\xC4]@i', '@[\xEE\xEF\xCE\xCF]@i',
+                  '@[\xFB\xF9\xFC\xDB\xDC]@i', '@[\xF4\xF6\xD4\xD6]@i', '@[\xE7]@i', '@[ ]@i', '@[^a-zA-Z0-9_]@');
+  $replace = array('e', 'a', 'i', 'u', 'o', 'c', '_', '');
+  return preg_replace($search, $replace, (string) $in);
 }
 
-// htmlentities configurÈ
+// htmlentities configur√©
 function convert($str) {
   if ( is_array($str) ) {
     return array_map("convert", $str);
   }
-  return htmlspecialchars($str, ENT_COMPAT, "UTF-8");
+  if ( $str === null ) return '';
+  return htmlspecialchars((string) $str, ENT_COMPAT | ENT_HTML401 | ENT_SUBSTITUTE, "UTF-8");
 }
 
 function addslashes_a($str) {
   if ( is_array($str) ) {
     return array_map("addslashes_a", $str);
   }
-  return addslashes($str);
+  return addslashes((string) $str);
 }
 
 function save_error($string) {
   global $db;
   
   $db->insert("erreurs", array("error" => $string, "heure" => date('Y-m-d H:i:s')));
+}
+
+// Lecture d'un param√®tre ($_GET, $_POST, $_COOKIE...) sous forme de cha√Æne.
+// En PHP 8, trim()/preg_match() sur un tableau (ex. ?id[]=x) provoquent une erreur fatale.
+function req_string($from, $key, $default = '') {
+  if ( isset($from[$key]) && is_scalar($from[$key]) ) return (string) $from[$key];
+  return $default;
+}
+
+// Tronque une cha√Æne UTF-8 √† la taille d'une colonne SQL (le mode strict de MariaDB refuse les d√©passements)
+function db_truncate($str, $length) {
+  return mb_substr((string) $str, 0, $length, 'UTF-8');
 }

@@ -28,7 +28,10 @@ function save_file($src) {
   $sql = $db->query("SELECT id FROM files WHERE sha1 = '{$sha1}'");
   
   if ( $sql->num_rows > 0 ) {
-    return $sql->fetch_assoc();
+    // Renvoyait la ligne entière (tableau) au lieu de l'identifiant : un fichier déjà envoyé
+    // une fois donnait un comparatif sans fichier (téléchargements et VO perdus)
+    $row = $sql->fetch_assoc();
+    return $row['id'];
   }
   
   do {
@@ -106,10 +109,11 @@ function create_comparo($idComparatif, $nom1, $nom2, $nomvo, $nomsc) {
   $db->insert("comparos", array("id" => $rand,
                                 "comparatif" => $idComparatif,
                                 "code" => $code,
-                                "nom_st1" => $nom1,
-                                "nom_st2" => $nom2,
-                                "nom_vo" => $nomvo,
-                                "nom_sc" => $nomsc,
+                                // Colonnes varchar(128) : le mode strict refuse un nom de fichier plus long
+                                "nom_st1" => db_truncate($nom1, 128),
+                                "nom_st2" => db_truncate($nom2, 128),
+                                "nom_vo" => db_truncate($nomvo, 128),
+                                "nom_sc" => db_truncate($nomsc, 128),
                                 "created" => date('Y-m-d H:i:s'),
                                 "last_view" => date('Y-m-d H:i:s'),
                                 "discuss" => 1));

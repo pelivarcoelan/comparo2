@@ -1,29 +1,21 @@
 <?php
 
 include_once "includes.php";
-include_once "inc/utils.php";
 include_once "inc/vss.php";
 
 // Initialisation template
-$js = array("js/jquery.min.js",
-            "js/flot/jquery.flot.js",
-            "js/ui/effects.core.min.js",
-            "js/ui/ui.core.min.js",
-            "js/ui/effects.highlight.min.js",
-            "js/ui/effects.blind.min.js", 
-            "js/jquery.cookies.js",
-            "js/jtip.js",
+$js = array("js/vendor/jquery.min.js",
+            "js/vendor/jquery.flot-jquery4.js", "js/vendor/jquery.flot.js",
+            "js/vendor/jquery-ui/jquery-ui.min.js",
+            "js/vendor/js.cookie.min.js", "js/comparo-cookie.js",
             "js/comparo-pref.js",
             "js/comparo-menu.js",
             "js/comparo-comment.js",
-            "js/thickbox.js",
             "js/comparo-copier.js",
             "js/comparo-details.js",
             "js/comparo.js");
 $smarty->assign("js", $js);
-$js_ie = array("js/flot/excanvas.pack.js");
-$smarty->assign("js_ie", $js_ie);
-$smarty->assign("css", array("styles/comparo.css"));
+$smarty->assign("css", array("styles/comparo.css", "js/vendor/jquery-ui/jquery-ui.min.css"));
 
 // On cherche le comparo à partir de l'ID en Get
 $idComparo = isset($_GET['id']) ? filter($_GET['id']) : -1;
@@ -45,7 +37,11 @@ $smarty->assign("title", $comparo['nom_st2']);
 $db->query("UPDATE comparos SET last_view = '".date('Y-m-d H:i:s')."' WHERE id = '{$comparo['id']}' LIMIT 1");
 
 // Ouverture comparo compressé
-$content = unserialize(implode("", gzfile($config['folder_comparos'].$comparo['file'].'.gz')));
+$gz = @gzfile($config['folder_comparos'].$comparo['file'].'.gz');
+$content = ( $gz !== false ) ? @unserialize(implode("", $gz), array('allowed_classes' => false)) : false;
+if ( ! is_array($content) ) {
+  show_error("Comparo inexistant.");
+}
 $smarty->assign("t_max", $content['t_max']);
 $smarty->assign("keep_ok", ($comparo['keep'] == 1));
 $smarty->assign("keep_tags", ($comparo['tags'] == 1));
@@ -80,7 +76,7 @@ foreach ( $lines as $id => $line ) {
   }
   
   // Edit mod
-  if ( $line['version'] >= 2 ) {
+  if ( isset($line['version']) && $line['version'] >= 2 ) {
     $lines_modified[] =  str_replace(array("\n", "\r"), array("\\n", ''), '["'.implode('","', addslashes_a($line['newtext'])).'"]');
   }
   else {

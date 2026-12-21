@@ -47,7 +47,7 @@ if ( isset($_POST['createSub']) || isset($_POST['editSub']) ) {
   if ( check_int($subtitle['season'], false) === false ) 
     $errors[] = "La saison doit être un chiffre";
 
-  $subtitle['episodename'] = get_post_val("episodename", "");
+  $subtitle['episodename'] = db_truncate(get_post_val("episodename", ""), 128);
   if ( $subtitle['episodename'] == "" )
     $errors[] = "Le nom de l'épisode est invalide";
     
@@ -70,7 +70,7 @@ if ( isset($_POST['createSub']) || isset($_POST['editSub']) ) {
                                    "episodename" => $subtitle['episodename'],
                                    "status" => $subtitle['status'],
                                    "created" => date('Y-m-d H:i:s'),
-                                   "timing" => $subtitle['timing']));
+                                   "timing" => intval($subtitle['timing'])));
     header("location:subtitles.php?tid={$subtitle['teamid']}&action=added");
     exit;
   }
@@ -80,7 +80,7 @@ if ( isset($_POST['createSub']) || isset($_POST['editSub']) ) {
                                    "saison" => $subtitle['season'],
                                    "episodename" => $subtitle['episodename'],
                                    "status" => $subtitle['status'],
-                                   "timing" => $subtitle['timing']), "subid = '{$subtitle['subid']}'");
+                                   "timing" => intval($subtitle['timing'])), "subid = '".intval($subtitle['subid'])."' AND teamid IN (SELECT teamid FROM teams WHERE userid = '".intval($user['uid'])."')");
     header("location:edit_sub.php?subid={$subtitle['subid']}&action=updated");
     exit;
   }

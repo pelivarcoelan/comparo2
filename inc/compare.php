@@ -155,7 +155,7 @@ function compare_timings($st1, $st2, $simple = false) {
   $final = array();
   reset($id2_add);
   foreach($correspondances[1] as $id => $foo) {
-    if ( current($id2_add) !== false && $correspondances[2][$id][0] > current($id2_add) ) {
+    if ( current($id2_add) !== false && isset($correspondances[2][$id][0]) && $correspondances[2][$id][0] > current($id2_add) ) {
       $final[] = array(1 => array(), 2 => array(current($id2_add)));
       next($id2_add);    
     }

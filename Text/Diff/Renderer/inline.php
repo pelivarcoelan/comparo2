@@ -168,7 +168,8 @@ class Text_Diff_Renderer_inline extends Text_Diff_Renderer {
 
     function _encode(&$string)
     {
-        $string = htmlspecialchars($string);
+        // Options explicites : le défaut a changé en PHP 8.1 (encodage de l'apostrophe)
+        $string = htmlspecialchars($string, ENT_COMPAT | ENT_HTML401 | ENT_SUBSTITUTE, 'UTF-8');
     }
 
 }

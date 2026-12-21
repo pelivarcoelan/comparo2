@@ -30,7 +30,7 @@
           <h3>Ajouter un message</h3>
           <script type="text/javascript" >
              {literal}$(document).ready(function() {
-                $("#newmsg").markItUp(mySettings);
+                $("#newmsg").bbcodeToolbar("../img/bbcode/");
              });{/literal}
           </script>
           <form action="forum.php" method="post">

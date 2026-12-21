@@ -26,7 +26,7 @@ function check_file($fileindex, $ext, $force, $name) {
   global $config;
   
   // Check index exists
-  if ( ! isset($_FILES[$fileindex])) {
+  if ( ! isset($_FILES[$fileindex]) || ! is_string($_FILES[$fileindex]['name']) ) {
     if ( $force ) {
       show_error("Aucun fichier n'a été reçu sur le serveur. "
                 ."Vérifiez que la taille des fichiers que vous envoyez n'excède pas ".byteConvert($config['max_size']).".");
@@ -51,7 +51,8 @@ function check_file($fileindex, $ext, $force, $name) {
   }
   
   // Check extention
-  if ( end(explode(".", $_FILES[$fileindex]['name'])) != $ext ) {
+  $parts = explode(".", $_FILES[$fileindex]['name']);
+  if ( end($parts) != $ext ) {
     show_error("L'extension du fichier ".$name." n'est pas autorisée par Comparo. L'extension doit être .".$ext.".");
   } 
   
@@ -63,6 +64,22 @@ $file2 = check_file("subtitleEdited", "srt", true, "de sous-titre relu");
 $vo = check_file("subtitleVO", "srt", false, "de sous-titre version originale");
 $sc = check_file("scenechange", "scenechange", false, "scenechange");
 
+
+// Détection automatique de l'UTF-8 : le formulaire propose Windows-1252 par défaut (option repliée),
+// ce qui affichait « Ã© » à la place des accents pour les sous-titres en UTF-8, aujourd'hui les plus courants.
+// On ne bascule en UTF-8 que si tous les sous-titres envoyés le sont (ou sont en pur ASCII).
+if ( $charset != 2 ) {
+  $utf8_files = array('subtitleOriginal', 'subtitleEdited');
+  if ( $vo ) $utf8_files[] = 'subtitleVO';
+  $all_utf8 = true;
+  $has_utf8 = false;
+  foreach ( $utf8_files as $f ) {
+    $status = srt_utf8_status((string) file_get_contents($_FILES[$f]['tmp_name']));
+    if ( $status === false ) $all_utf8 = false;
+    if ( $status === true ) $has_utf8 = true;
+  }
+  if ( $all_utf8 && $has_utf8 ) $charset = 2;
+}
 
 // Décodage des fichiers et vérification du format
 $st1 = decode_srt($_FILES['subtitleOriginal']['tmp_name'], $charset);
@@ -123,6 +140,8 @@ if ( $idComparo === false ) {
   $timing_max = ceil(max(max($st1['timing_end']), max($st2['timing_end'])));
   $timing_min = floor(min(min($st1['timing_start']), min($st2['timing_start'])));
   if ( $timing_min < 10 ) $timing_min = 0;
+  // Évite une division par zéro (erreur fatale en PHP 8) si tous les timings sont identiques
+  if ( $timing_max <= $timing_min ) $timing_max = $timing_min + 1;
   $graphique = array(0 => array(), 1=>array());
   $nb_part = 30;
   for ( $i = 0; $i <= $nb_part; $i++ ) { $graphique[0][$i] = 0; $graphique[1][$i] = 0; }
@@ -151,13 +170,6 @@ if ( $idComparo === false ) {
 
     $diff = new Text_Diff("auto", array($text1, $text2));
     $sameTexts = $diff->isEmpty();
-    
-    if ( strpos($st1['text'][$id1], "standing") && false ) {
-      var_dump($text1);
-      var_dump($text2);
-      var_dump($renderer->render($diff));
-      exit;
-    }
     
     // Nombre de caracteres par ligne
     $cpl1 = array();
@@ -266,7 +278,7 @@ if ( $idComparo === false ) {
     
     if ( $keep_ok || ! $sameTimings || ! $sameTexts ) {
       $lines[] = array("diff" => ( $sameTexts ?
-                                      trim(htmlspecialchars(implode("", $text1), ENT_QUOTES, "UTF-8"))
+                                      trim(htmlspecialchars(implode("", $text1), ENT_QUOTES | ENT_HTML401 | ENT_SUBSTITUTE, "UTF-8"))
                                       :trim(clean_diff($renderer->render($diff))) ),
                        "sameTe" => $sameTexts,
                        "sameTi" => $sameTimings,
@@ -288,7 +300,7 @@ if ( $idComparo === false ) {
                        "version" => 2);
     }
     // Graphique
-    $part = floor( ($time - $timing_min) * $nb_part / ( $timing_max - $timing_min ));
+    $part = (int) floor( ($time - $timing_min) * $nb_part / ( $timing_max - $timing_min ));
     $graphique[0][$part]++;
 
     if ( ! $sameTimings || ! $sameTexts ) {

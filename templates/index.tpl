@@ -30,7 +30,7 @@
                 <label for="scenechange" class="label">Fichier .scenechange</label>
                 <input type="file" class="file input" name="scenechange" id="scenechange" />
                 <br />
-                <label for="charset" class="label">Encodage des caractères</label>
+                <label for="charset" class="label" title="Les fichiers en UTF-8 sont détectés automatiquement">Encodage des caractères</label>
                 <select name="charset" id="charset" class="input">
                   <option value="0">Windows-1252</option>
                   <option value="1">ISO-8859-15</option>

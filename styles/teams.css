@@ -255,8 +255,11 @@ label.facultative {
 }
 
 .stepForm .color {
-  width: 70px;
-  height: 20px;
+  width: 40px;
+  height: 24px;
+  padding: 0 2px;
+  vertical-align: middle;
+  cursor: pointer;
 }
 
 #sendbutton {
@@ -469,4 +472,47 @@ table.normal tr {
 
 .dispatch {
   margin: 0 0 0 30px;
+}
+
+/* Barre d'outils BBCode du forum (js/team/bbcode-toolbar.js, remplace markItUp!) */
+ul.bbcode-toolbar {
+  list-style: none;
+  margin: 5px 0 0 0;
+  padding: 0;
+  overflow: hidden;
+}
+ul.bbcode-toolbar li {
+  float: left;
+  margin: 0 1px 0 0;
+}
+ul.bbcode-toolbar li.separator {
+  width: 1px;
+  height: 16px;
+  margin: 3px 4px;
+  background: #ccc;
+}
+ul.bbcode-toolbar a {
+  display: block;
+  width: 16px;
+  height: 16px;
+  padding: 3px;
+  overflow: hidden;
+  text-indent: -10000px;
+  background-repeat: no-repeat;
+  background-position: center;
+  border: 1px solid transparent;
+}
+ul.bbcode-toolbar a:hover {
+  border-color: #ccc;
+  background-color: #f2f2f2;
+}
+ul.bbcode-toolbar li.small a {
+  background-size: 11px 11px;
+}
+#newmsg {
+  display: block;
+  width: 690px;
+  height: 120px;
+  padding: 5px;
+  font: 12px 'Courier New', Courier, monospace;
 }

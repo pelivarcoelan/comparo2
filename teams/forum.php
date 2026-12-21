@@ -5,14 +5,10 @@ include_once '../inc/auth.inc.php';
 include_once 'common.php';
 include_once '../inc/markitup.bbcode-parser.php';
 
-$smarty->assign("css", array("styles/teams.css", "js/markitup/skins/simple/style.css", "js/markitup/sets/bbcode/style.css"));
-$smarty->assign("js", array("js/jquery.min.js",
-                            "js/ui/effects.core.min.js",
-                            "js/ui/ui.core.min.js",
-                            "js/ui/effects.blind.min.js",
-                            "js/ui/effects.highlight.min.js",
-                            "js/markitup/jquery.markitup.js",
-                            "js/markitup/sets/bbcode/set.js",
+$smarty->assign("css", array("styles/teams.css"));
+$smarty->assign("js", array("js/vendor/jquery.min.js",
+                            "js/vendor/jquery-ui/jquery-ui.min.js",
+                            "js/team/bbcode-toolbar.js",
                             "js/team/forum.js"));
 
 $sub = get_sub();

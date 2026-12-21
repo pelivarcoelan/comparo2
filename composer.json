@@ -1,0 +1,21 @@
+{
+    "name": "meanbean/comparo2",
+    "description": "Comparo² - comparaison de sous-titres (subdiff.com)",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.4",
+        "ext-mysqli": "*",
+        "ext-mbstring": "*",
+        "ext-iconv": "*",
+        "ext-zlib": "*",
+        "smarty/smarty": "^5.9.5"
+    },
+    "config": {
+        "platform": {
+            "php": "8.4.0"
+        },
+        "optimize-autoloader": true,
+        "sort-packages": true
+    }
+}

@@ -5,7 +5,7 @@ include_once 'inc/key.php';
 
 if ( isset($_POST['addComparo']) ) {
   $idGroup = isset($_POST['groupId']) ? filter($_POST['groupId']) : false;
-  $url = isset($_POST['comparoId']) ? $_POST['comparoId'] : 0;
+  $url = req_string($_POST, 'comparoId', '0');
   
   //Check group
   $sql = $db->query("SELECT id FROM groups WHERE id = '{$idGroup}'");
@@ -25,8 +25,9 @@ if ( isset($_POST['addComparo']) ) {
     show_error("Le Comparo envoyé n'existe pas.", $idGroup != false ? "group-".$idGroup.".html" : "index.php");
     
   // Check if already in group
-  $sql = $db->query("INSERT INTO groups_comparos (`group`, comparo, added) VALUES ('{$group['id']}', '{$comparo['id']}', NOW()) "
-                      ."ON DUPLICATE KEY UPDATE added = NOW()");
+  // `nom` est NOT NULL sans valeur par défaut : le mode strict de MariaDB refusait l'insertion
+  $sql = $db->query("INSERT INTO groups_comparos (`group`, comparo, added, nom) VALUES ('{$group['id']}', '{$comparo['id']}', '".date('Y-m-d H:i:s')."', '') "
+                      ."ON DUPLICATE KEY UPDATE added = '".date('Y-m-d H:i:s')."'");
                       
   if ( $sql ) {
     header("location:group-".$idGroup.".html");
@@ -37,7 +38,7 @@ if ( isset($_POST['addComparo']) ) {
 }
 
 elseif ( isset($_POST['createGroup']) ) {
-  $name = isset($_POST['groupName']) ? trim($_POST['groupName']) : "";
+  $name = db_truncate(trim(req_string($_POST, 'groupName')), 128);
   
   if ( $name == "" ) 
     show_error("Le nom de groupe est invalide.");

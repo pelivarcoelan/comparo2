@@ -38,9 +38,10 @@ function BBCode2Html($text) {
 	if (!function_exists('escape')) {
 		function escape($s) {
 			global $text;
-			$text = strip_tags($text);
+			$text = strip_tags((string) $text);
 			$code = $s[1];
-			$code = htmlspecialchars($code);
+			// Le texte est déjà échappé : sans double_encode=false, "<" s'affichait "&lt;" dans les blocs de code
+			$code = htmlspecialchars($code, ENT_COMPAT | ENT_HTML401 | ENT_SUBSTITUTE, 'UTF-8', false);
 			$code = str_replace("[", "&#91;", $code);
 			$code = str_replace("]", "&#93;", $code);
 			return '<pre><code>'.$code.'</code></pre>';
@@ -49,16 +50,19 @@ function BBCode2Html($text) {
 	$text = preg_replace_callback('/\[code\](.*?)\[\/code\]/ms', "escape", $text);
 	
 	// BBCode to find...
+	// Les liens et images sont limités à http(s) (un [url=javascript:...] exécutait du code au clic),
+	// les tailles, couleurs et numéros de liste à des valeurs simples (pas d'injection de style).
+	// Le texte a déjà été échappé par htmlspecialchars : un guillemet y vaut &quot;
 	$in = array( 	 '/\[b\](.*?)\[\/b\]/ms',	
 					 '/\[i\](.*?)\[\/i\]/ms',
 					 '/\[u\](.*?)\[\/u\]/ms',
-					 '/\[img\](.*?)\[\/img\]/ms',
-					 '/\[email\](.*?)\[\/email\]/ms',
-					 '/\[url\="?(.*?)"?\](.*?)\[\/url\]/ms',
-					 '/\[size\="?(.*?)"?\](.*?)\[\/size\]/ms',
-					 '/\[color\="?(.*?)"?\](.*?)\[\/color\]/ms',
+					 '/\[img\](https?:\/\/[^\s\[\]]+?)\[\/img\]/ms',
+					 '/\[email\]([^\s\[\]@]+@[^\s\[\]@]+)\[\/email\]/ms',
+					 '/\[url\=(?:"|&quot;)?(https?:\/\/[^\s\[\]]+?)(?:"|&quot;)?\](.*?)\[\/url\]/ms',
+					 '/\[size\=(?:"|&quot;)?([0-9]{1,3})(?:"|&quot;)?\](.*?)\[\/size\]/ms',
+					 '/\[color\=(?:"|&quot;)?(#?[a-zA-Z0-9]{1,20})(?:"|&quot;)?\](.*?)\[\/color\]/ms',
 					 '/\[quote](.*?)\[\/quote\]/ms',
-					 '/\[list\=(.*?)\](.*?)\[\/list\]/ms',
+					 '/\[list\=([0-9]{1,6})\](.*?)\[\/list\]/ms',
 					 '/\[list\](.*?)\[\/list\]/ms',
 					 '/\[\*\]\s?(.*?)\n/ms'
 	);
@@ -83,22 +87,22 @@ function BBCode2Html($text) {
 					 ':D',
 					 ':o',
 					 ':p',
-					 ':(',
-					 ';)'
+					 ':('
 	);
-	// And replace them by...
-	$out = array(	 '<img alt=":)" src="'.EMOTICONS_DIR.'emoticon-happy.png" />',
-					 '<img alt=":D" src="'.EMOTICONS_DIR.'emoticon-smile.png" />',
-					 '<img alt=":o" src="'.EMOTICONS_DIR.'emoticon-surprised.png" />',
-					 '<img alt=":p" src="'.EMOTICONS_DIR.'emoticon-tongue.png" />',
-					 '<img alt=":(" src="'.EMOTICONS_DIR.'emoticon-unhappy.png" />',
-					 '<img alt=";)" src="'.EMOTICONS_DIR.'emoticon-wink.png" />'
+	// And replace them by... (emojis : les images de EMOTICONS_DIR n'ont jamais fait partie du projet)
+	$out = array(	 '<span class="smiley" title=":)">🙂</span>',
+					 '<span class="smiley" title=":D">😀</span>',
+					 '<span class="smiley" title=":o">😮</span>',
+					 '<span class="smiley" title=":p">😛</span>',
+					 '<span class="smiley" title=":(">🙁</span>'
 	);
 	$text = str_replace($in, $out, $text);
+	// ;) sauf à la fin d'une entité HTML (&quot;) devenait un clin d'œil)
+	$text = preg_replace('/(?<![A-Za-z0-9#]);\)/', '<span class="smiley" title=";)">😉</span>', $text);
 	
 	// paragraphs
 	$text = str_replace("\r", "", $text);
-	$text = "<p>".ereg_replace("(\n){2,}", "</p><p>", $text)."</p>";
+	$text = "<p>".preg_replace("/(\n){2,}/", "</p><p>", $text)."</p>";
 	$text = nl2br($text);
 	
 	// clean some tags to remain strict

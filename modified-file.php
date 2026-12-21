@@ -19,7 +19,9 @@ while ( $modif = $db->fetch_assoc($sql) ) {
 }
 
 // Open file
-$content = implode('', gzfile($config['folder_uploads'].$comparo['sha1'].'.gz'));
+$gz = @gzfile($config['folder_uploads'].$comparo['sha1'].'.gz');
+if ( $gz === false ) die('Fichier introuvable');
+$content = implode('', $gz);
 
 // Decode srt
 $subtitle = decode_srt(false, $comparo['charset'], $content);
@@ -35,10 +37,10 @@ function change_charset($str) {
   global $comparo;
   
   if ( $comparo['charset'] == 1 )    
-    return iconv("UTF-8", "ISO-8859-15", $str);    
+    return iconv("UTF-8", "ISO-8859-15//TRANSLIT", $str);
   if ( $comparo['charset'] == 2 )
     return $str;
-  return iconv("UTF-8", "windows-1252", $str);
+  return iconv("UTF-8", "windows-1252//TRANSLIT", $str);
 }
 
 
@@ -53,7 +55,7 @@ foreach ( $subtitle['id'] as $i => $id ) {
 }
 $new[] = ''; // Empty line
 
-$fn = substr($comparo['nom_st2'], 0, -4)."-edited.srt";
+$fn = str_replace(array('"', "\r", "\n"), '', substr($comparo['nom_st2'], 0, -4))."-edited.srt";
 
 
 header("Cache-Control: no-cache, must-revalidate"); 

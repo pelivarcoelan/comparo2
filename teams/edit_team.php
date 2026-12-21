@@ -5,8 +5,8 @@ include_once '../inc/auth.inc.php';
 include_once '../inc/form.inc.php';
 include_once 'common.php';
 
-$smarty->assign("css", array("styles/teams.css", "styles/colorpicker/css/colorpicker.css"));
-$smarty->assign("js", array("js/jquery.min.js", "js/colorpicker.js"));
+$smarty->assign("css", array("styles/teams.css"));
+$smarty->assign("js", array("js/vendor/jquery.min.js"));
 
 // Team par défaut
 $team = array("teamName" => "", "teamid" => 0, "stepColor" => array("#ffed2b", "#ff872b", "#267f00", "#ffffff", "#ffffff"), "stepName" => array("Synchronisation", "Traduction", "Relecture", "",""));
@@ -16,7 +16,7 @@ $tid = isset($_GET['tid']) ? intval($_GET['tid']) : false;
 
 if ( $tid !== false ) {
   $sql = $db->query("SELECT teamid, userid, name FROM teams WHERE teamid = '{$tid}' AND userid = '{$user['uid']}'");
-  $teamdata = mysql_fetch_array($sql);
+  $teamdata = $sql->fetch_assoc();
   
   if ( ! $teamdata ) show_error("La team que vous souhaitez éditer n'existe pas ou est inaccessible.");
     

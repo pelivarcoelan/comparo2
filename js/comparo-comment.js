@@ -4,6 +4,11 @@ var commentMouseOn = false;
 var iAmAdmin = false; 
 var linkadded = false;
 // To preload images
+// $.trim() n'existe plus depuis jQuery 4
+function trimText(value) {
+  return ( value === undefined || value === null ) ? "" : String(value).trim();
+}
+
 jQuery.preloadImages = function()
 {
   for(var i = 0; i<arguments.length; i++) {
@@ -17,23 +22,23 @@ $(function () {
               && $.cookie("comparoPublicKey") == publicKey );
   // Si on a les droits pour commenter
   if ( iAmAdmin ) {    
-    $("#liste-differences > li").addClass("letscomment").click(commentStart);
+    $("#liste-differences > li").addClass("letscomment").on("click", commentStart);
     $("#option-discuss").append("<br />"
             +"<img src=\"img/key.png\" alt=\"\" width=\"16\" height=\"16\" /> Autoriser les discussions sur ce Comparo : "
             +"<label for=\"enableDiscuss\"><input type=\"radio\" id=\"enableDiscuss\" name=\"discuss\" value=\"1\">oui,</label> "
             +"<label for=\"disableDiscuss\"><input type=\"radio\" id=\"disableDiscuss\" name=\"discuss\" value=\"0\">non</label>");
     if ( discussAllowed ) {
-      $("#enableDiscuss").attr("checked", "checked").click(toggleDiscuss);
-      $("#disableDiscuss").removeAttr("checked").click(toggleDiscuss);
+      $("#enableDiscuss").prop("checked", true).on("click", toggleDiscuss);
+      $("#disableDiscuss").prop("checked", false).on("click", toggleDiscuss);
     }
     else {
-      $("#disableDiscuss").attr("checked", "checked").click(toggleDiscuss);
-      $("#enableDiscuss").removeAttr("checked").click(toggleDiscuss);
+      $("#disableDiscuss").prop("checked", true).on("click", toggleDiscuss);
+      $("#enableDiscuss").prop("checked", false).on("click", toggleDiscuss);
     }
   }
    
   // Stop comment or discuss when clicking somewhere
-  $("body").click(function() {
+  $("body").on("click", function() {
     if ( ! commentMouseOn ) {
       commentDiscussStop();
     }    
@@ -81,30 +86,30 @@ $(function () {
     $(".discuss-button").css("display", "none");
   }
   
-  $(".discuss-button").click(discussStart);
-  $(".edit-button").click(editStart);
-  $("#pseudo").change(changeNick);
+  $(".discuss-button").on("click", discussStart);
+  $(".edit-button").on("click", editStart);
+  $("#pseudo").on("change", changeNick);
   
   if ( $.cookie("comparoPseudo") != null ) {
     $("#pseudo").val($.cookie("comparoPseudo"));
   }
   
   // Prevent form validation
-  $("form").submit(commentDiscussStop);    
+  $("form").on("submit", commentDiscussStop);    
 });
 
 function commentMouseOnLi() { commentMouseOn = true; }
 function commentMouseOffLi() { commentMouseOn = false; }
 
 function editStart() {
-  var li = $(this).parent("li:first");
+  var li = $(this).parent("li");
   var index = $("#liste-differences > li").index(li);  
   
   commentDiscussStop();
   commentMouseOnLi();
 
   // Bind
-  li.bind("mouseover", commentMouseOnLi).bind("mouseout", commentMouseOffLi);
+  li.on("mouseover", commentMouseOnLi).on("mouseout", commentMouseOffLi);
   
   // Variables
   commentAction = 3;
@@ -123,9 +128,9 @@ function editStart() {
   }
   
   $('#editor').append("<input type='button' value='OK' id='editor-send' />");
-  $('#editor-send').click(commentDiscussStop);
+  $('#editor-send').on("click", commentDiscussStop);
   
-  $('.editor').keyup(function() {
+  $('.editor').on("keyup", function() {
     var text = $(this).val().split("\n");
     for ( i = 0; i < text.length; i++ ) {
       if ( text[i].length > 40 ) {
@@ -141,7 +146,7 @@ function editStart() {
 }
 
 function discussStart() {
-  var li = $(this).parent("li:first");
+  var li = $(this).parent("li");
   var index = $("#liste-differences > li").index(li);
   
   if ( ! checkNick() ) {
@@ -153,7 +158,7 @@ function discussStart() {
   commentDom(li);
   
   // Bind
-  li.bind("mouseover", commentMouseOnLi).bind("mouseout", commentMouseOffLi);
+  li.on("mouseover", commentMouseOnLi).on("mouseout", commentMouseOffLi);
   
   // Variables
   commentAction = 2;
@@ -162,7 +167,7 @@ function discussStart() {
   // Show input
   li.children(".discuss").css("display", "block");
   li.children(".discuss").append("<li id=\"discuss-input\"><input type=\"text\" name=\"discuss-text\" id=\"discuss-text\" /></li>")
-  $("#discuss-text").focus();
+  $("#discuss-text").trigger("focus");
   return false;
 }
 
@@ -174,7 +179,7 @@ function commentDom(jelement) {
 }
 
 function checkNick() {
-  if ( $.trim($("#pseudo").val()) == "" ) {
+  if ( trimText($("#pseudo").val()) == "" ) {
     alert("Vous n'avez pas choisi de pseudo.\nRemplissez le champ dans '+ d'options'");
     return false;
   }
@@ -197,7 +202,7 @@ function commentStart() {
   }
 
   if ( index === commentIndex && commentAction === 1 ) {
-    $("#comment").focus();
+    $("#comment").trigger("focus");
     return false;  
   }
     
@@ -206,7 +211,7 @@ function commentStart() {
   commentDom(element);
   
   // Bind
-  element.bind("mouseover", commentMouseOnLi).bind("mouseout", commentMouseOffLi);
+  element.on("mouseover", commentMouseOnLi).on("mouseout", commentMouseOffLi);
   
   // Variables
   commentAction = 1;
@@ -215,7 +220,7 @@ function commentStart() {
   // show input
   element.children(".comment").css("display", "none");
   $(this).children(".comment").after("<span id=\"comment_input\"><input type=\"text\" name=\"comment\" value=\"\" id=\"comment\" /></span>");
-  $("#comment").val($(this).children(".comment").text()).focus(); // Set text and focus
+  $("#comment").val($(this).children(".comment").text()).trigger("focus"); // Set text and focus
 
 }
 
@@ -242,7 +247,7 @@ function commentDiscussStop() {
     }
   }
   
-  $("#liste-differences > li").unbind("mouseover", commentMouseOnLi).unbind("mouseout", commentMouseOffLi);
+  $("#liste-differences > li").off("mouseover", commentMouseOnLi).off("mouseout", commentMouseOffLi);
   commentMouseOffLi();
   commentAction = 0;
   commentIndex = -1;
@@ -250,17 +255,20 @@ function commentDiscussStop() {
 }
 
 function discussDelete() {
-  var element = $(this).parent("ul:first")
-  var parent = element.parent("li:first");
-  var line = parent.parent("li:first");
+  var element = $(this).parent("ul");
+  var parent = element.parent("li");
+  var line = parent.parent("li");
   var id = element.data("id");
   if ( id === undefined ) {
     alert("Impossible de supprimer. Rechargez la page");
     return false;
   }
   
-  element.hide("blind").remove();
-  if ( parent.children("ul").length == 0 ) {
+  // Compté avant l'animation : jQuery UI insère un élément de remplacement pendant qu'elle dure
+  var lastMessage = ( parent.children("ul").length <= 1 );
+  // Suppression une fois l'animation finie (sinon jQuery UI laisse un élément vide à la place)
+  element.hide("blind", function() { $(this).remove(); });
+  if ( lastMessage ) {
     parent.hide("blind");
     line.removeClass("discussed");
     classActive(line);
@@ -310,8 +318,8 @@ function classActive(element) {
 }
 
 function discussAdd(text, index, send, pseudo, id) {
-  text = $.trim(text);
-  var element = $("#liste-differences > li:eq("+index+")");
+  text = trimText(text);
+  var element = $("#liste-differences > li").eq(index);
   
   if ( text != '' ) {
     commentDom(element);
@@ -319,7 +327,7 @@ function discussAdd(text, index, send, pseudo, id) {
     
     if ( iAmAdmin ) {
       var ligne = $("<ul><span class=\"delete\"></span><span class=\"username\"></span> : <span class=\"text_discuss\"></span></ul>");
-      ligne.children(".delete").click(discussDelete);
+      ligne.children(".delete").on("click", discussDelete);
     }
     else {
       var ligne = $("<ul><span class=\"username\"></span> : <span class=\"text_discuss\"></span></ul>");
@@ -377,7 +385,7 @@ function modifSet(text, id, send) {
   if ( ! linkadded ) {
     linkadded = true;
     $(".files").append("<h2>Fichier modifié</h2><p><a id='fileModif' href='modified-file.php?comparo="+idComparo+"'>Télécharger le fichier modifié</a></p>");
-    $("#fileModif").click(function() {
+    $("#fileModif").on("click", function() {
       alert("Attention\nCette fonction est expérimentale. Vérifiez systématiquement que des lignes n'ont pas été perdues ou mal modifiées");
       return true;
     });
@@ -459,8 +467,8 @@ function modifSet(text, id, send) {
 
 
 function commentSet(text, index, send) {
-  text = $.trim(text);
-  var element = $("#liste-differences > li:eq("+index+")");
+  text = trimText(text);
+  var element = $("#liste-differences > li").eq(index);
   
   commentDom(element);
 
@@ -511,7 +519,7 @@ function commentSet(text, index, send) {
 
 // Enable / Disable discuss in a Comparos
 function toggleDiscuss() {
-  if ( $("#enableDiscuss").attr("checked") ) {
+  if ( $("#enableDiscuss").prop("checked") ) {
     var action = "enable_discuss";
     $(".discuss-button").css("display","block");
   }

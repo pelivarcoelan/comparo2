@@ -4,13 +4,11 @@ include_once 'includes.php';
 include_once 'inc/groups.php';
 
 
-$js = array("js/jquery.min.js",
-            "js/flot/jquery.flot.js",
-            "js/ui/effects.core.min.js",
-            "js/ui/ui.core.min.js",
-            "js/ui/effects.blind.min.js", 
-            "js/jquery.cookies.js",
-            "js/comparo-menugroup.js",);
+$js = array("js/vendor/jquery.min.js",
+            "js/vendor/jquery.flot-jquery4.js", "js/vendor/jquery.flot.js",
+            "js/vendor/jquery-ui/jquery-ui.min.js",
+            "js/vendor/js.cookie.min.js", "js/comparo-cookie.js",
+            "js/comparo-menugroup.js");
 $smarty->assign("js", $js);
 
 $smarty->assign("css", array("styles/comparo.css"));
@@ -32,6 +30,7 @@ $smarty->assign("title", $group['name']);
 $smarty->assign("group", $group);
 
 $date = last_visit($group['id']);
+if ( $date !== false ) $date = intval($date);
 $smarty->assign("date", $date);
 addvisit($group['id']);
 
@@ -39,8 +38,8 @@ $sql = $db->query($query = "SELECT d.discuss, g.nom, co.id, co.nom_st1, co.nom_s
                 ."ce.idrelu, ce.idvo, ce.idsc, ce.stats_total, com.comment FROM groups_comparos g "
                 ."JOIN comparos co ON co.id = g.comparo "
                 ."JOIN compare ce ON ce.id = co.comparatif "
-                ."LEFT OUTER JOIN (SELECT COUNT(*) as discuss, comparo FROM discuss ".($date ? "WHERE heure >= TIMESTAMP('".date('c', $date)."')" : "")."GROUP BY comparo) d ON d.comparo = co.id "
-                ."LEFT OUTER JOIN (SELECT COUNT(*) as comment, comparo FROM commentaires ".($date ? "WHERE heure >= TIMESTAMP('".date('c', $date)."')" : "")."GROUP BY comparo) com ON com.comparo = co.id "
+                ."LEFT OUTER JOIN (SELECT COUNT(*) as discuss, comparo FROM discuss ".($date ? "WHERE heure >= '".date('Y-m-d H:i:s', $date)."' " : "")."GROUP BY comparo) d ON d.comparo = co.id "
+                ."LEFT OUTER JOIN (SELECT COUNT(*) as comment, comparo FROM commentaires ".($date ? "WHERE heure >= '".date('Y-m-d H:i:s', $date)."' " : "")."GROUP BY comparo) com ON com.comparo = co.id "
                 ."WHERE g.group = '{$group['id']}' ORDER BY g.added DESC");
 
 $comparos = array();

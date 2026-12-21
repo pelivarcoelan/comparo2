@@ -25,16 +25,12 @@ $(function () {
   
   function prefEnable(id, enabled) {
     var element = $("#"+id);
-    var attr = "checked"
   
     if ( enabled === undefined ) {
-      return element.attr(attr);
+      return element.prop("checked");
     }
     else {
-      if ( enabled ) 
-        element.attr(attr, attr);
-      else
-        element.removeAttr(attr);
+      element.prop("checked", !! enabled);
     }
   }
   
@@ -44,7 +40,7 @@ $(function () {
     
     var id = Math.pow(2,i);
     prefEnable(prefId[i], id & pref);
-    $("#"+prefId[i]).click(prefUpdate);
+    $("#"+prefId[i]).on("click", prefUpdate);
   }
     
 });

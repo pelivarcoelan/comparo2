@@ -2,12 +2,12 @@ $(document).ready(function(){
   //$("<a href=\"#\" class=\"copy\">Copier</a>").insertAfter("#liste-differences li .timings")
   $("#liste-differences li").prepend("<a href=\"#\" title=\"Copier cette ligne\" class=\"copy-button\">Copier</a>");
   
-  $(".copy-button").click(copyOneLine);
+  $(".copy-button").on("click", copyOneLine);
 });
 
 function htmlentities(texte) {
+	texte = texte.replace(/&/g,'&amp;'); // 38 26 (en premier, sinon les autres entités sont encodées deux fois)
 	texte = texte.replace(/"/g,'&quot;'); // 34 22
-	texte = texte.replace(/&/g,'&amp;'); // 38 26
 	texte = texte.replace(/\'/g,'&#39;'); // 39 27
 	texte = texte.replace(/</g,'&lt;'); // 60 3C
 	texte = texte.replace(/>/g,'&gt;'); // 62 3E
@@ -16,13 +16,13 @@ function htmlentities(texte) {
 }
 
 function copyOneLine() {
-  var element = $(this).parents("li:first");
+  var element = $(this).closest("li");
   
   // Timings
   text = htmlentities(element.children(".timings").text());
   
   // Text 1
-  var clone = element.children(".text:first").clone();
+  var clone = element.children(".text").first().clone();
   clone.children(".id_relu").remove();
   clone.children(".id_nonrelu").remove();
   clone.children(".cpl_relu").remove();
@@ -42,7 +42,7 @@ function copyOneLine() {
 
   // Text 1
   if ( ! element.hasClass("line-ins") && ! element.hasClass("line-del") && ! element.hasClass("line-ok") && ! element.hasClass("line-timing") ) {
-    var clone = element.children(".text:first").clone();
+    var clone = element.children(".text").first().clone();
     
     clone.children(".id_relu").remove();
     clone.children(".id_nonrelu").remove();
@@ -66,6 +66,8 @@ function copyOneLine() {
   }
   
   $("#thickbox .copytext").html(text);
-  tb_show("", "#TB_inline?inlineId=thickbox&width=800&height=100", false);
+  // Fenêtre jQuery UI (remplace Thickbox, abandonné)
+  $("#thickbox").dialog({ title: "Copier la ligne", width: 800, modal: true, autoOpen: false });
+  $("#thickbox").dialog("open");
   return false;
 }

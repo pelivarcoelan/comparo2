@@ -13,7 +13,11 @@ if ( count($user['teams']) ) {
   $sql = $db->query("SELECT t.userid, t.teamid, t.name, c1.count_all, c2.count_actif, s.episode, s.saison, s.episodename, DATE_FORMAT(s.created,'%d/%m/%y') as created, s.subid FROM teams t "
                     ."LEFT OUTER JOIN (SELECT COUNT(*) as count_all, teamid FROM subtitles GROUP BY teamid) c1 ON c1.teamid = t.teamid "
                     ."LEFT OUTER JOIN (SELECT COUNT(*) as count_actif, teamid FROM subtitles WHERE status = '1' GROUP BY teamid) c2 ON c2.teamid = t.teamid "
-                    ."LEFT OUTER JOIN (SELECT * FROM (SELECT subid, episode, saison, episodename, created, teamid FROM subtitles ORDER BY status DESC, created DESC) _s GROUP BY teamid) s ON s.teamid = t.teamid "
+                    // MariaDB ignore l'ORDER BY d'une sous-requête : l'ancien GROUP BY renvoyait une ligne arbitraire.
+                    // ROW_NUMBER() retient bien le dernier sous-titre (actif en priorité) de chaque team.
+                    ."LEFT OUTER JOIN (SELECT subid, episode, saison, episodename, created, teamid FROM "
+                    ."(SELECT subid, episode, saison, episodename, created, teamid, ROW_NUMBER() OVER (PARTITION BY teamid ORDER BY status DESC, created DESC, subid DESC) AS rn FROM subtitles) _s "
+                    ."WHERE rn = 1) s ON s.teamid = t.teamid "
                     ."WHERE t.teamid IN (".implode(", ", $user['teams']).")");
 
   while ( $t = $sql->fetch_assoc() ) {

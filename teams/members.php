@@ -11,7 +11,7 @@ if ( isset($_GET['action']) && $_GET['action'] == "added" ) {
   $ok[] = "Le sous-titre a bien été créé";
 }
 
-$tid = isset($_GET['tid']) ? intval($_GET['tid']) : (isset($_POST['tid']) ? intval($_POST['tid']) : 0);
+$tid = isset($_GET['tid']) ? intval(req_string($_GET, 'tid')) : intval(req_string($_POST, 'tid'));
 
 // Check access
 if ( ! in_array($tid, $user['teams'], true) ) {
@@ -27,7 +27,7 @@ $smarty->assign("isadmin", $isadmin);
 
 // Remove membre
 if ( isset($_POST['delete']) && $isadmin ) {
-  $members = isset($_POST['member']) ? array_map("intval", $_POST['member']) : array();
+  $members = isset($_POST['member']) && is_array($_POST['member']) ? array_map("intval", $_POST['member']) : array();
   if ( count($members) ) {
     $db->query("DELETE FROM users_teams WHERE teamid = '{$tid}' AND userid IN (".implode(", ", $members).")");
     if ( count($members) > 1 ) {
@@ -44,16 +44,18 @@ if ( isset($_POST['delete']) && $isadmin ) {
 
 // Invite a member
 if ( isset($_POST['invit']) && $isadmin ) {
-  $sql = $db->query("SELECT uid FROM users WHERE username = '".$db->escape($_POST['invit'])."' LIMIT 1");
+  $sql = $db->query("SELECT uid FROM users WHERE username = '".$db->escape(req_string($_POST, 'invit'))."' LIMIT 1");
   if ( $sql->num_rows ) {
-    $user = $sql->fetch_assoc();
+    // À l'origine, $user (l'utilisateur connecté) était écrasé et le tableau injecté tel quel dans la requête ("Array")
+    $invited = $sql->fetch_assoc();
+    $invited = intval($invited['uid']);
   
-    $sql = $db->query("SELECT t.teamid FROM teams t LEFT OUTER JOIN users_teams ut ON t.teamid = ut.teamid WHERE t.teamid = '{$tid}' AND (ut.userid = '{$user}' OR t.userid = '{$user}') LIMIT 1");
+    $sql = $db->query("SELECT t.teamid FROM teams t LEFT OUTER JOIN users_teams ut ON t.teamid = ut.teamid WHERE t.teamid = '{$tid}' AND (ut.userid = '{$invited}' OR t.userid = '{$invited}') LIMIT 1");
     if ( $sql->num_rows > 0 ) {
       $errors[] = "Cet utilisateur appartient déjà à cette team";
     }
     else {
-      $db->insert("users_teams", array("teamid" => $tid, "userid" => $user, "status" => 0));
+      $db->insert("users_teams", array("teamid" => $tid, "userid" => $invited, "status" => 0));
       $ok[] = "Utilisateur invité";
     }
   }
@@ -69,7 +71,7 @@ $sql = $db->query("SELECT u.uid, u.username, ut.status FROM users_teams ut "
                 ."JOIN users u ON ut.userid = u.uid "
                 ."WHERE ut.teamid = '{$tid}'");
 
-while ( $member = mysql_fetch_array($sql) ) {
+while ( $member = $sql->fetch_assoc() ) {
   $members[] = array("name" => $member['username'], "role" => $member['status'], "uid" => $member['uid']);
 }
 

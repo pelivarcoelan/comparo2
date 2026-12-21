@@ -84,7 +84,8 @@ $(document).ready(function() {
                          yaxis: {ticks: [], min: 0}, selection: { mode: "x", color: "#cccccc" }});
 
   // Graph (un)selection
-  $("#graph").bind("selectioncleared", function () {
+  // "plotunselected" : nom de l'événement depuis Flot 1.0 (l'ancien nom n'était jamais déclenché)
+  $("#graph").on("selectioncleared plotunselected", function () {
      $("#selection").stop(true, true);
      timing_min = false;
      timing_max = false;
@@ -92,7 +93,7 @@ $(document).ready(function() {
      restrict_lines();
   });
 
-  $("#graph").bind("plotselected", function(event, ranges) {
+  $("#graph").on("plotselected", function(event, ranges) {
      $("#selection").stop(true, true); 
      timing_min = Math.floor(ranges.xaxis.from.toFixed(1));
      timing_max = Math.ceil(ranges.xaxis.to.toFixed(1));
@@ -115,19 +116,19 @@ $(document).ready(function() {
   });
 
   // Quick buttons
-  $("#quick-ok").css("cursor", "pointer").click(function(){ changevalue($("#show-ok")); return false; });
-  $("#quick-edit").css("cursor", "pointer").click(function(){ changevalue($("#show-edit")); return false; });
-  $("#quick-timing").css("cursor", "pointer").click(function(){ changevalue($("#show-timing")); return false; });
-  $("#quick-ins").css("cursor", "pointer").click(function(){ changevalue($("#show-ins")); return false; });
-  $("#quick-del").css("cursor", "pointer").click(function(){ changevalue($("#show-del")); return false; });
-  $("#quick-unk").css("cursor", "pointer").click(function(){ changevalue($("#show-unk")); return false; });
+  $("#quick-ok").css("cursor", "pointer").on("click", function(){ changevalue($("#show-ok")); return false; });
+  $("#quick-edit").css("cursor", "pointer").on("click", function(){ changevalue($("#show-edit")); return false; });
+  $("#quick-timing").css("cursor", "pointer").on("click", function(){ changevalue($("#show-timing")); return false; });
+  $("#quick-ins").css("cursor", "pointer").on("click", function(){ changevalue($("#show-ins")); return false; });
+  $("#quick-del").css("cursor", "pointer").on("click", function(){ changevalue($("#show-del")); return false; });
+  $("#quick-unk").css("cursor", "pointer").on("click", function(){ changevalue($("#show-unk")); return false; });
 
   // Filters buttons
-  $("#show-ok, #show-edit, #show-timing, #show-ins, #show-del, #show-unk, #keep-commented, #keep-discussed, #keep-modified").click(restrict_lines);
+  $("#show-ok, #show-edit, #show-timing, #show-ins, #show-del, #show-unk, #keep-commented, #keep-discussed, #keep-modified").on("click", restrict_lines);
   restrict_lines();
 
   // No diff button
-  $("#no-diff").click(function() {
+  $("#no-diff").on("click", function() {
     if ( $(this).is(":checked") ) 
       $("#liste-differences").addClass("no-diff");
     else 
@@ -135,8 +136,8 @@ $(document).ready(function() {
   }).triggerHandler("click");
   
   // Mode diff button
-  $("#mode-diff1, #mode-diff2").click(function() {
-    var mode = $("input[@name='mode-diff'][@checked]").val();
+  $("#mode-diff1, #mode-diff2").on("click", function() {
+    var mode = $("input[name='mode-diff']:checked").val();
     if ( mode == "1" ) {
       $(".text_orig").removeClass("text_1");
       $(".text_2").css("display", "none");
@@ -148,7 +149,7 @@ $(document).ready(function() {
   }).triggerHandler("click");
   
   // Show graph button
-  $("#show-graph").click(function() {
+  $("#show-graph").on("click", function() {
     if ( $(this).is(":checked") ) 
       $("#graph").css("display", "block");  
     else {
@@ -158,7 +159,7 @@ $(document).ready(function() {
   }).triggerHandler("click");
   
   // Show id button
-  $("#show-id").click(function() {
+  $("#show-id").on("click", function() {
     if ( $(this).is(":checked") ) 
       $("#liste-differences").removeClass("hide-id");
     else
@@ -166,7 +167,7 @@ $(document).ready(function() {
   }).triggerHandler("click");
 
   // Show CP button
-  $("#show-cp").click(function() {
+  $("#show-cp").on("click", function() {
     if ( $(this).is(":checked") ) 
       $("#liste-differences").removeClass("hide-cp");
     else
@@ -174,7 +175,7 @@ $(document).ready(function() {
   }).triggerHandler("click");
 
   // Show rs button
-  $("#show-rs").click(function(){
+  $("#show-rs").on("click", function(){
     if ( $(this).is(':checked') )
       $(".rs").css("display", "inline");  
     else
@@ -182,7 +183,7 @@ $(document).ready(function() {
   }).triggerHandler("click");
   
   // Show vo button
-  $("#show-vo").click(function() {
+  $("#show-vo").on("click", function() {
     if ( $(this).is(':checked') )
       $(".vo").css("display", "block");
     else
@@ -210,10 +211,7 @@ function secondsToString(sec) {
 }
   
 function changevalue(element) {
-  if ( element.is(":checked") )
-    element.removeAttr("checked");
-  else
-    element.attr("checked", "checked");
+  element.prop("checked", ! element.is(":checked"));
   
   element.triggerHandler("click");
 }

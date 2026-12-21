@@ -2,20 +2,17 @@
 
 include_once 'includes.php';
 
-$js = array("js/jquery.min.js",
-            "js/ui/effects.core.min.js",
-            "js/ui/ui.core.min.js",
-            "js/ui/effects.blind.min.js", 
-            "js/jquery.cookies.js",
+$js = array("js/vendor/jquery.min.js",
+            "js/vendor/jquery-ui/jquery-ui.min.js",
+            "js/vendor/js.cookie.min.js", "js/comparo-cookie.js",
             "js/comparo-options.js",
-            "js/comparo-menuindex.js",);
+            "js/comparo-menuindex.js");
 
 $smarty->assign("js", $js);
 $smarty->assign("css", array("styles/comparo.css"));
 
 if ( isset($_GET['disconnect']) ) {
-  setcookie('comparoUid', '', -1, $config['cookie_path']);
-  setcookie('comparoPass', '', -1, $config['cookie_path']);
+  comparo_logout();
   header("location:login.php");
   exit;
 }
@@ -24,17 +21,11 @@ if ( $user->isLogged() ) { header("location:index.php"); exit; }
 
 
 if ( isset($_POST['login']) ) {
-  $pwd = sha1(trim($_POST['password']).$config['grain_de_sel']);
-  $username = $db->escape($_POST['username']);
-  
   try {
-    $sql = $db->query("SELECT uid FROM users WHERE username = '{$username}' AND password = '{$pwd}'");
-    $data = $sql->fetch_assoc();
-    
-    if ( ! $data ) throw new Exception("Logins invalides");
+    $uid = comparo_authenticate(req_string($_POST, 'username'), trim(req_string($_POST, 'password')));
+    if ( ! $uid ) throw new Exception("Logins invalides");
 
-    setcookie("comparoUid", $data['uid'], time()+60*60*24*30, $config['cookie_path']);
-    setcookie("comparoPass", $pwd, time()+60*60*24*30, $config['cookie_path']);
+    comparo_login($uid);
     header("location:index.php");
     exit;
   } catch ( Exception $e ) {

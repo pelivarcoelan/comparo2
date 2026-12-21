@@ -6,7 +6,7 @@ function check_color($value, $default) {
 }
 
 function check_int($value, $false) {
-  if ( ctype_digit(trim($value)) ) return trim($value);
+  if ( is_scalar($value) && ctype_digit(trim((string) $value)) ) return trim((string) $value);
   return $false;
 }
 
@@ -18,7 +18,8 @@ function get_get_val($val, $default = false, $check = false, $index = false) {
   return get_val($val, $default, $check, $index, $_GET);
 }
 
-function get_val($val, $default = false, $check = false, $index = false, $from) {
+// $from en dernier sans valeur par défaut était déprécié depuis PHP 8.0
+function get_val($val, $default = false, $check = false, $index = false, $from = array()) {
   $value = $default;
   if ( $index !== false && isset($from[$val][$index]) && ( is_string($from[$val][$index]) || is_int($from[$val][$index]) ) ) {
     $value = $from[$val][$index];
