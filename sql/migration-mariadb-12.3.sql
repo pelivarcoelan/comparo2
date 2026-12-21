@@ -1,9 +1,9 @@
--- Comparo² : migration d'une base existante (MariaDB 10.x, latin1) vers MariaDB 11.8
+-- Comparo² : migration d'une base existante (MariaDB 10.x, latin1) vers MariaDB 12.3
 --
 -- ⚠ FAIRE UNE SAUVEGARDE AVANT :  mariadb-dump --default-character-set=binary comparo > comparo-avant-migration.sql
 --
 -- Ordre conseillé :
---   1. importer la sauvegarde dans MariaDB 11.8 (ou mettre à jour le serveur sur place) ;
+--   1. importer la sauvegarde dans MariaDB 12.3 (ou mettre à jour le serveur sur place) ;
 --   2. lancer le DIAGNOSTIC ci-dessous ;
 --   3. lancer ce script (cas normal), ou la variante « double encodage » en fin de fichier si le diagnostic l'indique.
 --

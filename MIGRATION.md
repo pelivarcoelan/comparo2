@@ -7,10 +7,10 @@ Il s'agit d'un hébergement PHP classique (Apache, PHP et MariaDB). Docker n'est
 
 ## Ce qu'il faut sur le serveur
 
-- **PHP 8.4 ou plus récent**, avec les extensions `mysqli`, `mbstring`, `iconv` et `zlib`.
-  Sous Debian ou Ubuntu : `apt install php8.4 php8.4-mysql php8.4-mbstring`. Les deux autres sont incluses d'office.
+- **PHP 8.6 ou plus récent**, avec les extensions `mysqli`, `mbstring`, `iconv` et `zlib`.
+  Sous Debian ou Ubuntu : `apt install php8.6 php8.6-mysql php8.6-mbstring`. Les deux autres sont incluses d'office.
   S'il manque une extension, le site affiche son nom au lieu d'une page d'erreur.
-- **MariaDB 10.5 ou plus récent**. La version visée est la 11.8.
+- **MariaDB 10.5 ou plus récent**. La version visée est la 12.3.
 - **Apache** avec `mod_rewrite` et `AllowOverride All` sur le dossier du site. Le fichier `.htaccess` gère
   les adresses du type `view-XXXX.html`.
 - **Composer**, pour installer Smarty. Sans Composer sur le serveur, on peut lancer `composer install` sur un autre
@@ -59,14 +59,14 @@ sont relus tels quels.
 
 ## 4. Mettre à jour la base
 
-- **Base existante** : exécuter `sql/migration-mariadb-11.8.sql`. Le début du fichier contient deux requêtes
+- **Base existante** : exécuter `sql/migration-mariadb-12.3.sql`. Le début du fichier contient deux requêtes
   de vérification à lancer avant. Elles indiquent si la base contient des accents mal enregistrés ; dans ce cas,
   il faut utiliser la variante proposée à la fin du fichier.
 - **Nouvelle installation** : importer `comparo-structure.sql`.
 
 Le script de migration :
 - convertit les tables en `utf8mb4`, ce qui permet d'enregistrer les emoji ;
-- remplace les dates « 0000-00-00 », refusées par MariaDB 11 ;
+- remplace les dates « 0000-00-00 », refusées par MariaDB 12 ;
 - ajoute les valeurs par défaut exigées par le mode strict de MariaDB ;
 - crée les tables qui manquaient au module Teams ;
 - prépare le nouveau système de connexion (colonne `password` agrandie, table `user_sessions`).
@@ -82,7 +82,7 @@ Les principales modifications du code :
 - Les fonctions retirées de PHP (`mysql_*`, `ereg_replace`, `each`, `get_magic_quotes_gpc`) sont remplacées.
 - `mysqli` ne lance pas d'exceptions, comme avant PHP 8.1, pour garder le même traitement des erreurs.
 - `htmlspecialchars()` est appelée avec des options explicites, car ses valeurs par défaut ont changé en PHP 8.1.
-- MariaDB 11 ignore le tri d'une sous-requête : la page « Gérer les teams » utilise maintenant `ROW_NUMBER()`.
+- MariaDB ignore le tri d'une sous-requête : la page « Gérer les teams » utilise maintenant `ROW_NUMBER()`.
 - Certaines dates sont calculées en PHP plutôt qu'en SQL, car `FROM_UNIXTIME()` et `NOW()` dépendent
   du fuseau horaire du serveur MariaDB.
 - Flot 4.2 utilise encore `jQuery.isFunction`, retirée de jQuery 4 : `js/vendor/jquery.flot-jquery4.js` la rétablit.

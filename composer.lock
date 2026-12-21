@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "39a7e1007a2a62b59799cfcf5f1581e1",
+    "content-hash": "10550beddb8ab6571594d67931ff5dbc",
     "packages": [
         {
             "name": "smarty/smarty",
@@ -177,7 +177,7 @@
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {
-        "php": ">=8.4",
+        "php": ">=8.6",
         "ext-mysqli": "*",
         "ext-mbstring": "*",
         "ext-iconv": "*",
@@ -185,7 +185,7 @@
     },
     "platform-dev": {},
     "platform-overrides": {
-        "php": "8.4.0"
+        "php": "8.6.0"
     },
     "plugin-api-version": "2.11.0"
 }

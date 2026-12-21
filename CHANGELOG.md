@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Décembre 2026 : passage à PHP 8.4 et MariaDB 11.8
+## Décembre 2026 : passage à PHP 8.6 et MariaDB 12.3
 
-Comparo² fonctionne maintenant avec PHP 8.4 et MariaDB 11.8. L'ancienne version ne démarrait plus du tout sous PHP 8.
+Comparo² fonctionne maintenant avec PHP 8.6 et MariaDB 12.3. L'ancienne version ne démarrait plus du tout sous PHP 8.
 
 La procédure de mise à jour du serveur est décrite dans [MIGRATION.md](MIGRATION.md).
 
@@ -71,7 +71,7 @@ et le paquet que l'on trouve sur Composer donne des résultats faux. Elle a ét�
 
 ### Performances
 
-La création d'un comparo est environ deux fois plus rapide : 43 millisecondes au lieu de 83 en temps médian.
+La création d'un comparo est environ deux fois plus rapide : 44 millisecondes au lieu de 83 en temps médian.
 La mesure porte sur 500 comparaisons de vrais sous-titres, faites tour à tour par l'ancienne et la nouvelle
 version, sur la même machine et avec les mêmes réglages. Le gain vient surtout de PHP 8, bien plus rapide que PHP 7.4.
 
@@ -89,5 +89,5 @@ L'affichage d'un comparo déjà créé ne change pas : il prenait déjà moins d
   le mot de passe est reconnu, puis converti en bcrypt.
 - Toutes les pages testées dans un navigateur, sans erreur JavaScript.
 
-Versions utilisées pour ces tests : PHP 8.4.29, MariaDB 11.8.10 et Apache 2.4.72.
+Versions utilisées pour ces tests : PHP 8.6.1, MariaDB 12.3.4 et Apache 2.4.72.
 L'ancienne version servait de référence, sous PHP 7.4.33 et MariaDB 10.5.29.

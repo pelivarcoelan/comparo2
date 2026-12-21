@@ -1,7 +1,7 @@
 -- Comparo² : structure de la base pour une installation neuve
--- Cible : MariaDB 11.8 LTS (compatible MariaDB 10.5+ et 12.x)
+-- Cible : MariaDB 12.3 LTS (compatible MariaDB 10.5+)
 --
--- Pour mettre à jour une base existante, utilisez plutôt sql/migration-mariadb-11.8.sql
+-- Pour mettre à jour une base existante, utilisez plutôt sql/migration-mariadb-12.3.sql
 --
 -- Changements par rapport au dump d'origine (MySQL 5.5, 2012) :
 --  * jeu de caractères utf8mb4 au lieu de latin1 (l'application envoie de l'UTF-8) ;
